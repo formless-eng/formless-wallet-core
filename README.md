@@ -59,6 +59,8 @@ import { FormlessWalletProvider } from "formless-wallet-core/src";
 </FormlessWalletProvider>
 ```
 
+`config.clientID` is optional. Set it to pass a Privy app client ID to `PrivyProvider` (as `clientId`), so the app uses that client's settings. Leave it out to use the Privy app's default settings.
+
 Products without their own transport can use
 `makeFormlessRPCRequest({ endpoint })`.
 
