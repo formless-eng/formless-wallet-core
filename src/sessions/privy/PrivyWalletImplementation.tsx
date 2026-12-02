@@ -106,6 +106,7 @@ function Provider({
   return (
     <PrivyProvider
       appId={config.appID}
+      clientId={config.clientID}
       config={{
         appearance: {
           theme: config.appearance?.theme ?? "light",

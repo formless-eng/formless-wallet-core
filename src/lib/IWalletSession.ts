@@ -88,6 +88,7 @@ export interface WalletImplementation {
 
 export interface WalletImplementationConfig {
   appID: string;
+  clientID?: string;
   appearance?: {
     theme?: "light" | "dark";
     accentColor?: `#${string}`;
