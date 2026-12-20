@@ -16,7 +16,7 @@ function makeUser(overrides: Partial<WalletUser> = {}): WalletUser {
   return {
     id: "did:user",
     email: "a@b.c",
-    embeddedSigner: { address: SIGNER, delegated: false },
+    embeddedSigner: { address: SIGNER },
     smartWalletAddress: MANAGED_SMART_WALLET,
     linkedAccountsCount: 2,
     ...overrides,
@@ -167,6 +167,44 @@ describe("WalletCore", () => {
       core.provisionUniqueID(makeUser()),
     ]);
     expect(provisionParams(request)).toHaveLength(1);
+  });
+
+  it("revokes delegation once, and only for delegated users", async () => {
+    const { core } = makeCore({});
+    const revoke = jest.fn(async () => {});
+
+    await core.revokeSignerDelegation(makeUser(), revoke);
+    expect(revoke).not.toHaveBeenCalled();
+
+    const user = makeUser({ hasDelegatedSigner: true });
+    await Promise.all([
+      core.revokeSignerDelegation(user, revoke),
+      core.revokeSignerDelegation(user, revoke),
+    ]);
+    expect(revoke).toHaveBeenCalledTimes(1);
+  });
+
+  it("logs, rather than throws, delegation revocation failures", async () => {
+    const log = {
+      debug: jest.fn(),
+      info: jest.fn(),
+      warn: jest.fn(),
+      error: jest.fn(),
+    };
+    const error = new Error("revoke failed");
+    const core = new WalletCore(
+      new FormlessRPCClient(jest.fn<FormlessRPCRequest>()),
+      { log }
+    );
+
+    await core.revokeSignerDelegation(
+      makeUser({ hasDelegatedSigner: true }),
+      () => Promise.reject(error)
+    );
+    expect(log.error).toHaveBeenCalledWith(
+      "Error revoking wallet delegation:",
+      error
+    );
   });
 
   it("logs, rather than throws, codehash approval failures", async () => {

@@ -12,7 +12,9 @@ export interface WalletUser {
   /** The Formless unique ID recorded on the user, if provisioned. */
   formlessUniqueID?: string;
   /** The key pair held for the user, used to sign for smart wallets. */
-  embeddedSigner?: { address: string; delegated: boolean };
+  embeddedSigner?: { address: string };
+  /** Whether Formless can still sign for the user server side. */
+  hasDelegatedSigner?: boolean;
   /** The smart wallet managed by the wallet implementation, if any. */
   smartWalletAddress?: string;
   /** Changes whenever accounts are linked to or unlinked from the user. */
@@ -53,8 +55,11 @@ export interface WalletSession {
   logout: () => Promise<void>;
   /** Returns a fresh identity token JWT verifiable by Formless. */
   getIdentityToken: () => Promise<string | undefined>;
-  /** Allows Formless to sign with the embedded signer server side. */
-  delegateSigner: (address: string) => Promise<void>;
+  /**
+   * Revokes server side signing access to all of the user's embedded
+   * signers. Only call while authenticated with a delegated signer.
+   */
+  revokeSignerDelegation: () => Promise<void>;
   /** Signs a raw hash (no EIP-191 prefix) with the connected signer. */
   signHashWithSigner: (hash: Hex) => Promise<Hex>;
   fundWallet: (

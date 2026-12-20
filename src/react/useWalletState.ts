@@ -116,19 +116,6 @@ export function useWalletState({
             provisioningResult = await core.provisionUniqueID(user);
             onProvisioned(user, provisioningResult);
           }
-          const signer = user.embeddedSigner;
-          if (signer && !signer.delegated) {
-            try {
-              await core.delegateSigner(signer.address, () =>
-                (sessionRef.current as WalletSession).delegateSigner(
-                  signer.address
-                )
-              );
-            } catch (error) {
-              emitSignInFailed(error);
-              log?.error("Error delegating wallet:", error);
-            }
-          }
         } catch (error) {
           emitSignInFailed(error);
           log?.error("Error during login completion:", error);
@@ -177,6 +164,15 @@ export function useWalletState({
       log?.error("Error provisioning unique ID:", error)
     );
   }, [user?.id, user?.linkedAccountsCount]);
+
+  useEffect(() => {
+    // Runs for restored sessions as well as new logins.
+    if (session.authenticated && user) {
+      core.revokeSignerDelegation(user, () =>
+        session.revokeSignerDelegation()
+      );
+    }
+  }, [session.authenticated, user?.id, user?.hasDelegatedSigner]);
 
   useEffect(() => {
     // Resolves the primary wallet of the user, which determines
