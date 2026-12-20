@@ -41,6 +41,7 @@ export class WalletCore {
   readonly smartWallets: FormlessSmartWallets;
   private readonly provisionWithUserLock =
     makeKeyedLock<UniqueIDProvisionResponse>();
+  private readonly revokeWithUserLock = makeKeyedLock<void>();
   private readonly publicClientsByNetworkID = new Map<
     number,
     Promise<PublicClient>
@@ -154,6 +155,28 @@ export class WalletCore {
       user.id,
       user.smartWalletAddress
     );
+  }
+
+  /**
+   * Revokes the server side signing access which earlier versions
+   * granted at login. A failure is logged rather than thrown, so that
+   * it never blocks the user, and is retried in their next session.
+   */
+  async revokeSignerDelegation(
+    user: WalletUser,
+    revoke: () => Promise<void>
+  ) {
+    if (!user.hasDelegatedSigner) {
+      return;
+    }
+    try {
+      await this.revokeWithUserLock(user.id, revoke);
+    } catch (error) {
+      this.options.log?.error(
+        "Error revoking wallet delegation:",
+        error
+      );
+    }
   }
 
   /**

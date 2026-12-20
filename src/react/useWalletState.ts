@@ -166,6 +166,15 @@ export function useWalletState({
   }, [user?.id, user?.linkedAccountsCount]);
 
   useEffect(() => {
+    // Runs for restored sessions as well as new logins.
+    if (session.authenticated && user) {
+      core.revokeSignerDelegation(user, () =>
+        session.revokeSignerDelegation()
+      );
+    }
+  }, [session.authenticated, user?.id, user?.hasDelegatedSigner]);
+
+  useEffect(() => {
     // Resolves the primary wallet of the user, which determines
     // whether the wallet is managed by the wallet implementation or
     // is a Formless provisioned smart wallet. A value cached in

@@ -3,6 +3,7 @@ import {
   getAccessToken,
   PrivyProvider as PrivyProviderComponent,
   useFundWallet,
+  useHeadlessDelegatedActions,
   useIdentityToken,
   useLogin,
   usePrivy,
@@ -33,7 +34,9 @@ import { Hex } from "../../lib/Types";
 type LinkedWallet = {
   address: string;
   connectorType: string;
+  delegated?: boolean;
   type: string;
+  walletClientType?: string;
 };
 
 // Privy is typed against its own copy of @types/react, which may
@@ -86,6 +89,14 @@ export function toWalletUser(user: User): WalletUser {
     embeddedSigner: embeddedSigner && {
       address: embeddedSigner.address,
     },
+    // Matches the wallets which Privy's revokeWallets applies to.
+    hasDelegatedSigner: !!findLinkedWallet(
+      user,
+      (wallet) =>
+        wallet.type === "wallet" &&
+        wallet.walletClientType === "privy" &&
+        !!wallet.delegated
+    ),
     smartWalletAddress: findLinkedWallet(
       user,
       (wallet) => wallet.type === "smart_wallet"
@@ -136,6 +147,7 @@ function useSession({
   const { client } = useSmartWallets();
   const { wallets } = useWallets();
   const { identityToken } = useIdentityToken();
+  const { revokeWallets } = useHeadlessDelegatedActions();
   const { fundWallet } = useFundWallet({
     onUserExited: onFundingExited,
   });
@@ -183,6 +195,7 @@ function useSession({
       await getAccessToken();
       return identityToken ?? undefined;
     },
+    revokeSignerDelegation: revokeWallets,
     signHashWithSigner: async (hash) => {
       if (!embeddedWallet) {
         throw new Error("Smart wallet signer not initialized");
