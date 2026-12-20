@@ -77,7 +77,7 @@ export type { IWallet } from "formless-wallet-core/src";
 A wallet implementation provides a `Provider` component and a
 `useSession` hook returning a `WalletSession`: the user, a managed
 smart wallet (if any), the embedded signer, login, logout, identity
-tokens, signer delegation, raw hash signing and funding. Pass a
+tokens, raw hash signing and funding. Pass a
 different implementation as `FormlessWalletProvider`'s
 `implementation` to change vendors, without changing products.
 

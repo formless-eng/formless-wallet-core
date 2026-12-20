@@ -116,19 +116,6 @@ export function useWalletState({
             provisioningResult = await core.provisionUniqueID(user);
             onProvisioned(user, provisioningResult);
           }
-          const signer = user.embeddedSigner;
-          if (signer && !signer.delegated) {
-            try {
-              await core.delegateSigner(signer.address, () =>
-                (sessionRef.current as WalletSession).delegateSigner(
-                  signer.address
-                )
-              );
-            } catch (error) {
-              emitSignInFailed(error);
-              log?.error("Error delegating wallet:", error);
-            }
-          }
         } catch (error) {
           emitSignInFailed(error);
           log?.error("Error during login completion:", error);

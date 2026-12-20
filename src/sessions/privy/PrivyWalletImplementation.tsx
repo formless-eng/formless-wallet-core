@@ -3,7 +3,6 @@ import {
   getAccessToken,
   PrivyProvider as PrivyProviderComponent,
   useFundWallet,
-  useHeadlessDelegatedActions,
   useIdentityToken,
   useLogin,
   usePrivy,
@@ -34,7 +33,6 @@ import { Hex } from "../../lib/Types";
 type LinkedWallet = {
   address: string;
   connectorType: string;
-  delegated: boolean;
   type: string;
 };
 
@@ -87,7 +85,6 @@ export function toWalletUser(user: User): WalletUser {
       | undefined,
     embeddedSigner: embeddedSigner && {
       address: embeddedSigner.address,
-      delegated: embeddedSigner.delegated,
     },
     smartWalletAddress: findLinkedWallet(
       user,
@@ -139,7 +136,6 @@ function useSession({
   const { client } = useSmartWallets();
   const { wallets } = useWallets();
   const { identityToken } = useIdentityToken();
-  const { delegateWallet } = useHeadlessDelegatedActions();
   const { fundWallet } = useFundWallet({
     onUserExited: onFundingExited,
   });
@@ -187,8 +183,6 @@ function useSession({
       await getAccessToken();
       return identityToken ?? undefined;
     },
-    delegateSigner: (address) =>
-      delegateWallet({ address, chainType: "ethereum" }),
     signHashWithSigner: async (hash) => {
       if (!embeddedWallet) {
         throw new Error("Smart wallet signer not initialized");

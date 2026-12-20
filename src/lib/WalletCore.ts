@@ -41,7 +41,6 @@ export class WalletCore {
   readonly smartWallets: FormlessSmartWallets;
   private readonly provisionWithUserLock =
     makeKeyedLock<UniqueIDProvisionResponse>();
-  private readonly delegateWithAddressLock = makeKeyedLock<void>();
   private readonly publicClientsByNetworkID = new Map<
     number,
     Promise<PublicClient>
@@ -155,14 +154,6 @@ export class WalletCore {
       user.id,
       user.smartWalletAddress
     );
-  }
-
-  /**
-   * Delegates the embedded signer of a user. Concurrent calls for the
-   * same signer share a single request.
-   */
-  delegateSigner(address: string, delegate: () => Promise<void>) {
-    return this.delegateWithAddressLock(address, delegate);
   }
 
   /**

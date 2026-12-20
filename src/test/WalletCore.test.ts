@@ -16,7 +16,7 @@ function makeUser(overrides: Partial<WalletUser> = {}): WalletUser {
   return {
     id: "did:user",
     email: "a@b.c",
-    embeddedSigner: { address: SIGNER, delegated: false },
+    embeddedSigner: { address: SIGNER },
     smartWalletAddress: MANAGED_SMART_WALLET,
     linkedAccountsCount: 2,
     ...overrides,
